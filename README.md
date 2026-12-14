@@ -119,15 +119,14 @@ dotnet test NuciSearch.slnx
 
 ### Release
 
-The repository includes `release.sh`, which delegates to the upstream deployment script used by the project maintainer.
+Publishing a GitHub release runs the GitHub Actions workflow (`.github/workflows/github-release.yml`), which builds the release artefacts for every runtime identifier and attaches them to the release:
 
-```bash
-bash ./release.sh 1.0.0
-```
-
-This script downloads and executes an external release helper from `https://raw.githubusercontent.com/hmlendea/deployment-scripts/master/release/dotnet/10.0.sh`.
-
-**Note:** Piping into `bash` is an intensely controversial topic. Please review any external scripts before running them in your environment!
+- **Triggers:** Published GitHub releases
+- **Checks:**
+  - Determines the .NET version from `NuciSearch/NuciSearch.csproj`
+  - Builds the release artefacts through the shared release script
+  - Publishes `NuciSearch/bin/Release/nucisearch_*` as release assets
+- **Permissions:** Requires `contents: write` to publish the release assets
 
 ### Dependencies
 

@@ -491,17 +491,8 @@ curl https://search.nuilandia.ro/opensearch.xml
 
 ## 14. Release Process
 
-The project uses `release.sh` for automated releases:
+Releases are published through the GitHub Release workflow (`.github/workflows/github-release.yml`). Publishing a GitHub release:
 
-```bash
-./release.sh 1.2.3
-```
-
-This script:
-1. Updates version in project files
-2. Creates git tag
-3. Builds and publishes
-4. Creates GitHub release
-5. Uploads artefacts
-
-See `release.sh` for details.
+1. Determines the .NET version from `NuciSearch/NuciSearch.csproj`
+2. Builds and publishes the release artefacts through the shared release script
+3. Attaches `NuciSearch/bin/Release/nucisearch_*` to the GitHub release
