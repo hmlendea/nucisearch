@@ -143,6 +143,7 @@ The solution contains the subsequent projects:
 
 - `NuciSearch`: The primary ASP.NET Core Blazor Server application
 - `NuciSearch.UnitTests`: Unit tests for the application services
+- `NuciSearch.IntegrationTests`: End-to-end integration tests for the HTTP pipeline, localisation, geolocation and search routing
 
 The key directories inside `NuciSearch/` are:
 
