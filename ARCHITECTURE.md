@@ -408,7 +408,7 @@ Manual verification includes:
 - Browser testing of search form submission and redirect
 - OpenSearch integration test via browser search bar
 - Geolocation behavior testing (using headers to simulate different IPs)
-- Build and deployment verification via release.sh script
+- Build and deployment verification via the GitHub Release workflow (`.github/workflows/github-release.yml`)
 
 Material coverage gaps:
 - No automated tests for Blazor component interaction (reliant on manual verification)
@@ -461,4 +461,4 @@ The extension must preserve the existing cultures (en-GB, ro-RO) and ensure reso
 ## 📚 Related Documentation
 - [README.md](README.md) - Overall project overview, usage instructions, and development guidelines
 - [ROADMAP.md](ROADMAP.md) - Planned features and evolution of the project
-- [release.sh](release.sh) - Automated release script for publishing new versions
+- [.github/workflows/github-release.yml](.github/workflows/github-release.yml) - GitHub Release workflow for publishing new versions
