@@ -1,14 +1,24 @@
 # Testing Strategy
 
-NuciSearch uses NUnit for unit testing with Moq for mocking. The test suite covers the core search routing logic, geolocation, and edge cases.
+NuciSearch uses NUnit for unit testing with Moq for mocking, and NUnit with FluentAssertions plus `Microsoft.AspNetCore.Mvc.Testing` for integration testing. The test suites cover the core search routing logic, geolocation, localisation, the HTTP pipeline, and edge cases.
 
 ## 1. Test Project Structure
 
 ```
-NuciSearch.UnitTests/
-├── NuciSearch.UnitTests.csproj
-└── Services/
-    └── SearchServiceTests.cs
+NuciSearch/
+├── NuciSearch.UnitTests/
+│   ├── NuciSearch.UnitTests.csproj
+│   └── Services/
+│       └── SearchServiceTests.cs
+└── NuciSearch.IntegrationTests/
+    ├── NuciSearch.IntegrationTests.csproj
+    ├── NuciSearchTestFactory.cs
+    ├── TestDoubles.cs
+    ├── OpenSearchDescriptionTests.cs
+    ├── HomePageTests.cs
+    ├── SearchServiceIntegrationTests.cs
+    ├── RealGeolocationServiceTests.cs
+    └── ServiceCompositionTests.cs
 ```
 
 ### Dependencies
@@ -21,6 +31,8 @@ NuciSearch.UnitTests/
 <PackageReference Include="NuciLog.Core" Version="3.1.1" />
 <PackageReference Include="NuciText.Obfuscation" Version="1.1.2" />
 ```
+
+The integration-test project additionally depends on `FluentAssertions` (8.11.0) and `Microsoft.AspNetCore.Mvc.Testing` (10.0.16).
 
 ## 2. Test Organisation
 
@@ -201,6 +213,7 @@ public void GivenQueryWithZeroWidthCharacters_WhenGettingSearchUrl_ThenStripsZer
 ```bash
 # Run all tests
 dotnet test NuciSearch.UnitTests/NuciSearch.UnitTests.csproj
+dotnet test NuciSearch.IntegrationTests/NuciSearch.IntegrationTests.csproj
 
 # Run with coverage
 dotnet test NuciSearch.UnitTests/NuciSearch.UnitTests.csproj --collect:"XPlat Code Coverage"
@@ -229,6 +242,10 @@ Total tests: 192
 | Area | Coverage |
 |------|----------|
 | SearchService.GetSearchUrl | 100% of public API |
+| End-to-end HTTP behaviour | `/`, `/opensearch.xml`, static assets, `/not-found`, `/Error` (integration tests) |
+| IP-based localisation | `IpCultureProvider` via `X-Forwarded-For` and stubbed `IGeolocationService` (integration tests) |
+| Real geolocation pipeline | Private/loopback/public IPv4 + IPv6 documentation ranges, caching, HTTP failure fallbacks (integration tests) |
+| Service composition | Singleton lifetimes and concrete types resolved from the production DI container (integration tests) |
 | All search types | All 6 types tested |
 | All pattern matching | Jira, Rally, Wikidata, Currency, IP, Image keywords |
 | All provider keywords | ~50 providers tested |
@@ -238,15 +255,27 @@ Total tests: 192
 | Query normalisation | Whitespace, zero-width, FormKC |
 | Logging | Verified via mock |
 
+### Integration Tests
+
+`NuciSearch.IntegrationTests` (137 tests) hosts the application with `WebApplicationFactory<App>` (the production `Program` is static, so the test host targets the Blazor `App` component assembly). `NuciSearchTestFactory` replaces `ILogger` with an in-memory `RecordingLogger`, stubs `IGeolocationService`, and routes the named `"Geolocation"` `HttpClient` through a stub `HttpMessageHandler`, so tests are deterministic with no network access. Test fixtures:
+
+| Fixture | Coverage |
+|---------|----------|
+| `OpenSearchDescriptionTests` | `/opensearch.xml` status/content type/body contract, repeat requests, non-GET verbs, localisation cases |
+| `HomePageTests` | `/` shell/head contract, `?q=` variants, static assets, `/not-found` and unknown routes |
+| `SearchServiceIntegrationTests` | Production `ISearchService` from DI: routing, empty/blank/null queries, search-type case-insensitivity, culture-aware URLs, blacklists, logging |
+| `RealGeolocationServiceTests` | Real `GeolocationService`: private/loopback/unparseable IPs, public IPv4/IPv6, response mapping, caching, HTTP 500 and malformed JSON fallbacks |
+| `ServiceCompositionTests` | DI container lifetimes, Microsoft logging/memory-cache/http-client registrations, `HttpPipelineTests`: static assets, no-redirect behaviour, `/Error` |
+
+Note: `Home.razor` renders with `prerender: false`, so the initial `/` response contains only the application shell (head, Blazor bootstrap, reconnect modal); component markup renders over the Blazor circuit. `/opensearch.xml` is served from `wwwroot` as `text/xml` when the static-assets middleware runs before the minimal API endpoint.
+
 ### Not Covered (by design)
 
 | Area | Reason |
 |------|--------|
-| GeolocationService | Requires HTTP mocking; integration test territory |
-| IpCultureProvider | Requires HttpContext mocking; integration test territory |
-| Blazor Components | UI tests require browser automation (Playwright) |
-| Program.cs | Application startup; integration test territory |
-| OpenSearch endpoint | HTTP endpoint test; integration test territory |
+| Blazor Components (interactive) | UI tests require browser automation (Playwright) |
+| Interactive search submission | Requires a live Blazor circuit; covered at the service level by `SearchServiceIntegrationTests` |
+
 
 ## 7. Adding New Tests
 
@@ -318,7 +347,7 @@ The seed `123456789` ensures deterministic obfuscation for reproducible tests.
 
 ```yaml
 - name: Test
-  run: dotnet test NuciSearch.UnitTests/NuciSearch.UnitTests.csproj --no-restore --verbosity normal
+  run: dotnet test --no-build --verbosity normal
 ```
 
 ### Test Results
