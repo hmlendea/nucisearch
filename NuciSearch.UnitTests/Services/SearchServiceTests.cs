@@ -1,3 +1,4 @@
+using System;
 using Moq;
 using NuciLog.Core;
 using NuciText.Obfuscation;
@@ -1197,5 +1198,680 @@ namespace NuciSearch.UnitTests.Services
                 searchService.GetSearchUrl("dark souls guide", "auto"),
                 Does.StartWith("https://search.brave.com/search?q=")
                     .Or.StartWith("https://duckduckgo.com/?q="));
+
+        // ── Empty variants ────────────────────────────────────────────────────
+
+        [TestCase(" ")]
+        [TestCase("\t")]
+        [TestCase("\n")]
+        [TestCase(" \t \n ")]
+        [TestCase("\u200B")]
+        [TestCase("\u200B \u200C \u200D \uFEFF")]
+        [TestCase("\u00A0")]
+        public void GivenBlankQuery_WhenGettingSearchUrl_ThenReturnsEmptyString(string query)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.Empty);
+
+        [TestCase("images")]
+        [TestCase("maps")]
+        [TestCase("torrents")]
+        [TestCase("videos")]
+        [TestCase("text")]
+        [TestCase("auto")]
+        public void GivenBlankQueryWithAnySearchType_WhenGettingSearchUrl_ThenReturnsEmptyString(
+            string searchType)
+            => Assert.That(searchService.GetSearchUrl(string.Empty, searchType), Is.Empty);
+
+        // ── Search type selection ─────────────────────────────────────────────
+
+        [TestCase("images")]
+        [TestCase("IMAGES")]
+        [TestCase("Images")]
+        [TestCase("iMaGeS")]
+        public void GivenImagesSearchTypeVariants_WhenGettingSearchUrl_ThenReturnsDuckDuckGoImagesUrl(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("Ilarion Pintilie", searchType),
+                Is.EqualTo("https://duckduckgo.com/?iax=images&ia=images&q=Ilarion%20Pintilie"));
+
+        [TestCase("maps")]
+        [TestCase("MAPS")]
+        [TestCase("Maps")]
+        public void GivenMapsSearchTypeVariantsWithoutRoCulture_WhenGettingSearchUrl_ThenReturnsGoogleMapsUrl(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("Bucharest", searchType),
+                Does.Contain("/maps/search/Bucharest").And.Contain("google."));
+
+        [TestCase("torrents")]
+        [TestCase("TORRENTS")]
+        [TestCase("Torrents")]
+        public void GivenTorrentsSearchTypeVariants_WhenGettingSearchUrl_ThenReturnsYandexTorrentsUrl(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("ubuntu", searchType),
+                Is.EqualTo("https://yandex.com/search/?text=ubuntu%20Torrent"));
+
+        [TestCase("videos")]
+        [TestCase("VIDEOS")]
+        [TestCase("Videos")]
+        public void GivenVideosSearchTypeVariants_WhenGettingSearchUrl_ThenReturnsYewtubeUrl(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("cats", searchType),
+                Is.EqualTo("https://yewtu.be/search?q=cats"));
+
+        [TestCase("text")]
+        [TestCase("TEXT")]
+        [TestCase("Text")]
+        public void GivenTextSearchTypeVariants_WhenGettingSearchUrl_ThenReturnsTextSearchUrl(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("cats", searchType),
+                Does.StartWith("https://search.brave.com/search?q=")
+                    .Or.StartWith("https://duckduckgo.com/?q="));
+
+        [TestCase("auto")]
+        [TestCase("AUTO")]
+        [TestCase("Auto")]
+        [TestCase("")]
+        [TestCase(" ")]
+        [TestCase(" Images")]
+        [TestCase("images ")]
+        [TestCase("\timages")]
+        [TestCase("unknown")]
+        [TestCase("image")]
+        [TestCase("video")]
+        [TestCase("map")]
+        [TestCase("torrent")]
+        public void GivenUnrecognisedSearchType_WhenGettingSearchUrl_ThenFallsBackToAutoRouting(
+            string searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop", searchType),
+                Is.EqualTo("https://emag.ro/search/laptop"));
+
+        [TestCase(null)]
+        public void GivenNullSearchType_WhenGettingSearchUrl_ThenFallsBackToAutoRouting(
+            string? searchType)
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop", searchType!),
+                Is.EqualTo("https://emag.ro/search/laptop"));
+
+        [Test]
+        public void GivenExplicitTextTypeWithKeywordQuery_WhenGettingSearchUrl_ThenKeywordRoutingIsSkipped()
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop", "text"),
+                Does.StartWith("https://search.brave.com/search?q=")
+                    .Or.StartWith("https://duckduckgo.com/?q="));
+
+        [Test]
+        public void GivenExplicitImagesTypeWithKeywordQuery_WhenGettingSearchUrl_ThenKeywordRoutingIsSkipped()
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop", "images"),
+                Is.EqualTo("https://duckduckgo.com/?iax=images&ia=images&q=emag%20laptop"));
+
+        [Test]
+        public void GivenExplicitVideosTypeWithJiraQuery_WhenGettingSearchUrl_ThenJiraPatternIsSkipped()
+            => Assert.That(
+                searchService.GetSearchUrl("AAP-123", "videos"),
+                Is.EqualTo("https://yewtu.be/search?q=AAP-123"));
+
+        [Test]
+        public void GivenExplicitTorrentsTypeWithMultiWordQuery_WhenGettingSearchUrl_ThenTorrentSuffixIsAppended()
+            => Assert.That(
+                searchService.GetSearchUrl("ubuntu linux iso", "torrents"),
+                Is.EqualTo("https://yandex.com/search/?text=ubuntu%20linux%20iso%20Torrent"));
+
+        // ── Null and whitespace handling ──────────────────────────────────────
+
+        [Test]
+        public void GivenNullQuery_WhenGettingSearchUrl_ThenANullReferenceExceptionIsThrown()
+            => Assert.That(
+                () => searchService.GetSearchUrl(null!, "auto"),
+                Throws.InstanceOf<NullReferenceException>());
+
+        [Test]
+        public void GivenNullQueryWithImagesType_WhenGettingSearchUrl_ThenANullReferenceExceptionIsThrown()
+            => Assert.That(
+                () => searchService.GetSearchUrl(null!, "images"),
+                Throws.InstanceOf<NullReferenceException>());
+
+        [TestCase("  cats  ")]
+        [TestCase("\tcats\n")]
+        [TestCase("cats   and   dogs")]
+        public void GivenPaddedQueryWithoutKeyword_WhenGettingSearchUrl_ThenWhitespaceIsNormalised(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "images"),
+                Is.EqualTo(searchService.GetSearchUrl(query.Trim(), "images")));
+
+        // ── Normalisation details ─────────────────────────────────────────────
+
+        [TestCase("emag\uFEFFlaptop")]
+        [TestCase("emag\u200Dlaptop")]
+        [TestCase("emag\u200Blaptop")]
+        [TestCase("emag\u200Claptop")]
+        public void GivenKeywordFusedByZeroWidthCharacter_WhenGettingSearchUrl_ThenCharacterIsStripped(
+            string query)
+        {
+            string result = searchService.GetSearchUrl(query, "auto");
+
+            Assert.That(result, Does.Contain("emaglaptop"));
+            Assert.That(result, Does.Not.Contain("emag.ro"));
+        }
+
+        [TestCase("emag\tlaptop", "https://emag.ro/search/laptop")]
+        [TestCase("emag\nlaptop", "https://emag.ro/search/laptop")]
+        [TestCase("emag\r\nlaptop", "https://emag.ro/search/laptop")]
+        [TestCase("emag\u00A0laptop", "https://emag.ro/search/laptop")]
+        [TestCase("\uFF45mag laptop", "https://emag.ro/search/laptop")]
+        [TestCase("\uFF25\uFF2D\uFF21\uFF27 laptop", "https://emag.ro/search/laptop")]
+        public void GivenQueryRequiringCompatibilityNormalisation_WhenGettingSearchUrl_ThenNormalisedFormIsUsed(
+            string query, string expectedUrl)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Is.EqualTo(expectedUrl));
+
+        [Test]
+        public void GivenQueryWithLigatureNeedingNormalisation_WhenGettingSearchUrl_ThenLigatureIsExpanded()
+            => Assert.That(
+                searchService.GetSearchUrl("\uFB01refind laptop", "auto"),
+                Does.Contain("firefind"));
+
+        [Test]
+        public void GivenQueryWithCombiningDiacriticKeyword_WhenGettingSearchUrl_ThenKeywordStillMatches()
+            => Assert.That(
+                searchService.GetSearchUrl("moe\u0308max scaun", "auto"),
+                Is.EqualTo("https://moemax.ro/s/?s=scaun"));
+
+        [Test]
+        public void GivenQueryWithDiacriticPrefixKeyword_WhenGettingSearchUrl_ThenKeywordStillMatches()
+            => Assert.That(
+                searchService.GetSearchUrl("\u00e9mag laptop", "auto"),
+                Is.EqualTo("https://emag.ro/search/laptop"));
+
+        [Test]
+        public void GivenQueryEndingWithZeroWidthCharacter_WhenGettingSearchUrl_ThenCharacterIsStripped()
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop\uFEFF", "auto"),
+                Is.EqualTo("https://emag.ro/search/laptop"));
+
+        // ── Image intent precedence and boundaries ────────────────────────────
+
+        [TestCase("emag laptop logo")]
+        [TestCase("Q42 logo")]
+        [TestCase("AAP-123 image")]
+        [TestCase("100 USD in EUR wallpaper")]
+        [TestCase("my ip photo")]
+        public void GivenImageKeywordWithHigherPriorityPattern_WhenGettingSearchUrl_ThenImagesWin(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.StartWith("https://duckduckgo.com/?iax=images&ia=images&q="));
+
+        [TestCase("emag laptop photography")]
+        [TestCase("emag logos")]
+        [TestCase("emag imagery")]
+        public void GivenImageKeywordAsSubstring_WhenGettingSearchUrl_ThenKeywordRoutingIsUsed(
+            string query)
+        {
+            string result = searchService.GetSearchUrl(query, "auto");
+
+            Assert.That(result, Does.Not.StartWith("https://duckduckgo.com/?iax=images"));
+            Assert.That(result, Does.StartWith("https://emag.ro/search/"));
+        }
+
+        [TestCase("NuciSearch LOGO")]
+        [TestCase("NuciSearch Logo")]
+        [TestCase("cute cats photo")]
+        [TestCase("CATS WALLPAPER")]
+        public void GivenImageKeywordAnywhereInQuery_WhenGettingSearchUrl_ThenImagesUrlIsReturned(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.StartWith("https://duckduckgo.com/?iax=images&ia=images&q="));
+
+        // ── Identifier patterns: boundaries ───────────────────────────────────
+
+        [TestCase("AAP-0", "https://worldpay.atlassian.net/browse/AAP-0")]
+        [TestCase("CP-999999", "https://worldpay.atlassian.net/browse/CP-999999")]
+        [TestCase("And-42", "https://worldpay.atlassian.net/browse/AND-42")]
+        [TestCase("  AAP-123  ", "https://worldpay.atlassian.net/browse/AAP-123")]
+        public void GivenJiraQueryVariants_WhenGettingSearchUrl_ThenReturnsJiraUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("AAP-123x")]
+        [TestCase("AAP-123 extra")]
+        [TestCase("AAP123")]
+        [TestCase("AAP-")]
+        [TestCase("-123")]
+        [TestCase("XYZ-123")]
+        [TestCase("AA-123")]
+        [TestCase("AAP -123")]
+        public void GivenInvalidJiraQuery_WhenGettingSearchUrl_ThenPlainTextSearchIsUsed(string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.StartWith("https://worldpay.atlassian.net"));
+
+        [TestCase("DE123456", "https://rally1.rallydev.com/#/search?keywords=DE123456")]
+        [TestCase("F123456", "https://rally1.rallydev.com/#/search?keywords=F123456")]
+        [TestCase("F12345678", "https://rally1.rallydev.com/#/search?keywords=F12345678")]
+        [TestCase("US1234567", "https://rally1.rallydev.com/#/search?keywords=US1234567")]
+        public void GivenRallyQueryVariants_WhenGettingSearchUrl_ThenReturnsRallyUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("de123456")]
+        [TestCase("DE12345")]
+        [TestCase("DE123456789")]
+        [TestCase("DE 123456")]
+        [TestCase("DA123456")]
+        [TestCase("DE12345A")]
+        public void GivenInvalidRallyQuery_WhenGettingSearchUrl_ThenPlainTextSearchIsUsed(string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.StartWith("https://rally1.rallydev.com"));
+
+        [TestCase("Q0", "https://wikidata.org/wiki/Q0")]
+        [TestCase("Q999999999", "https://wikidata.org/wiki/Q999999999")]
+        [TestCase("  Q42  ", "https://wikidata.org/wiki/Q42")]
+        public void GivenWikiDataQueryVariants_WhenGettingSearchUrl_ThenReturnsWikiDataUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("Q")]
+        [TestCase("Qabc")]
+        [TestCase("Q1a")]
+        [TestCase("1Q42")]
+        [TestCase("QQ42")]
+        [TestCase("Q 42")]
+        public void GivenInvalidWikiDataQuery_WhenGettingSearchUrl_ThenPlainTextSearchIsUsed(string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("wikidata.org/wiki/"));
+
+        // ── Currency conversion details ───────────────────────────────────────
+
+        [TestCase("100 USD in EUR", "https://duckduckgo.com/?q=100%20USD%20in%20EUR")]
+        [TestCase("100 RON IN EUR", "https://duckduckgo.com/?q=100%20RON%20IN%20EUR")]
+        [TestCase("100 usd in eur", "https://duckduckgo.com/?q=100%20USD%20in%20EUR")]
+        [TestCase("0.5 USD in EUR", "https://duckduckgo.com/?q=0.5%20USD%20in%20EUR")]
+        [TestCase("61,3 USD in EUR", "https://duckduckgo.com/?q=61%2C3%20USD%20in%20EUR")]
+        [TestCase("100 USD in euro", "https://duckduckgo.com/?q=100%20USD%20in%20EUR")]
+        [TestCase("100 USD in dolari", "https://duckduckgo.com/?q=100%20USD%20in%20USD")]
+        [TestCase("100 cats in hats", "https://duckduckgo.com/?q=100%20cats%20in%20hats")]
+        [TestCase("100 dolar in EUR", "https://duckduckgo.com/?q=100%20USD%20in%20EUR")]
+        [TestCase("100 lire in EUR", "https://duckduckgo.com/?q=100%20GBP%20in%20EUR")]
+        [TestCase("100 leu in EUR", "https://duckduckgo.com/?q=100%20RON%20in%20EUR")]
+        [TestCase("100 lir\u0103 in EUR", "https://duckduckgo.com/?q=100%20GBP%20in%20EUR")]
+        [TestCase("100 LEI in EUR", "https://duckduckgo.com/?q=100%20RON%20in%20EUR")]
+        [TestCase("100 DOLLARS in EUR", "https://duckduckgo.com/?q=100%20USD%20in%20EUR")]
+        [TestCase("200 GBP to USD", "https://duckduckgo.com/?q=200%20GBP%20to%20USD")]
+        [TestCase("100 RON \u00een EUR", "https://duckduckgo.com/?q=100%20RON%20in%20EUR")]
+        public void GivenCurrencyQueryVariants_WhenGettingSearchUrl_ThenReturnsDuckDuckGoConverterUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("100 in EUR")]
+        [TestCase(".5 USD in EUR")]
+        [TestCase("USD in EUR")]
+        [TestCase("100 lei extra in EUR")]
+        [TestCase("hundred USD in EUR")]
+        public void GivenNonCurrencyQueryOutsidePattern_WhenGettingSearchUrl_ThenNoConverterRouting(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("q=100%20USD").And.Not.Contain("?.q=USD"));
+
+        // ── IP address query details ──────────────────────────────────────────
+
+        [TestCase("my ip", "https://duckduckgo.com/?q=my%20ip")]
+        [TestCase("my ip address", "https://duckduckgo.com/?q=my%20ip%20address")]
+        [TestCase("current ip", "https://duckduckgo.com/?q=current%20ip")]
+        [TestCase("current ip address", "https://duckduckgo.com/?q=current%20ip%20address")]
+        [TestCase("My IP Address", "https://duckduckgo.com/?q=My%20IP%20Address")]
+        [TestCase("  my   ip  ", "https://duckduckgo.com/?q=my%20ip")]
+        [TestCase("CURRENT IP ADDRESS", "https://duckduckgo.com/?q=CURRENT%20IP%20ADDRESS")]
+        public void GivenIpQueryVariants_WhenGettingSearchUrl_ThenReturnsDuckDuckGoUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("myip")]
+        [TestCase("your ip")]
+        [TestCase("my ip please")]
+        [TestCase("my ip addresses")]
+        [TestCase("current ipaddress")]
+        [TestCase("my i")]
+        public void GivenNearIpQuery_WhenGettingSearchUrl_ThenDomainBlacklistIsNotApplied(string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("-site:").And.Not.Contain("site%3A"));
+
+        // ── Keyword routing: position, repetition, and case ───────────────────
+
+        [Test]
+        public void GivenKeywordNotFirst_WhenGettingSearchUrl_ThenKeywordIsStillStrippedAndRouted()
+            => Assert.That(
+                searchService.GetSearchUrl("laptop emag", "auto"),
+                Is.EqualTo("https://emag.ro/search/laptop"));
+
+        [Test]
+        public void GivenKeywordRepeated_WhenGettingSearchUrl_ThenAllKeywordOccurrencesAreStripped()
+            => Assert.That(
+                searchService.GetSearchUrl("emag emag", "auto"),
+                Is.EqualTo("https://emag.ro/search/"));
+
+        [Test]
+        public void GivenAliExpressKeywordRepeated_WhenGettingSearchUrl_ThenBothOccurrencesAreStripped()
+            => Assert.That(
+                searchService.GetSearchUrl("aliexpress aliexpress", "auto"),
+                Is.EqualTo(
+                    "https://www.aliexpress.com/w/wholesale-.html?spm=a2g0o.detail.search.0"));
+
+        [TestCase("EMAG LAPTOP", "https://emag.ro/search/LAPTOP")]
+        [TestCase("Emag Laptop", "https://emag.ro/search/Laptop")]
+        [TestCase("eMaG lApToP", "https://emag.ro/search/lApToP")]
+        public void GivenKeywordCaseVariants_WhenGettingSearchUrl_ThenRoutingIsCaseInsensitive(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [TestCase("emagx laptop")]
+        [TestCase("xemag laptop")]
+        [TestCase("emag, laptop")]
+        [TestCase("steamdbx laptop")]
+        public void GivenKeywordAsSubstringOfAnotherWord_WhenGettingSearchUrl_ThenNoKeywordRouting(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("emag.ro/search").And.Not.Contain("steamdb.info"));
+
+        [Test]
+        public void GivenKeywordInMiddleOfQuery_WhenGettingSearchUrl_ThenRemainingWordsKeepTheirOrder()
+            => Assert.That(
+                searchService.GetSearchUrl("foo mc wiki bar", "auto"),
+                Is.EqualTo("https://minecraft.wiki/?search=foo%20%20bar"));
+
+        [Test]
+        public void GivenArchWikiKeywordInMiddle_WhenGettingSearchUrl_ThenRemainingWordsKeepTheirOrder()
+            => Assert.That(
+                searchService.GetSearchUrl("foo arch wiki bar", "auto"),
+                Is.EqualTo("https://wiki.archlinux.org/index.php?search=foo%20%20bar"));
+
+        [Test]
+        public void GivenTheElderScrollsWikiKeyword_WhenGettingSearchUrl_ThenHolyPrefixHandlingIsApplied()
+            => Assert.That(
+                searchService.GetSearchUrl("the elder scrolls wiki dwemer", "auto"),
+                Is.EqualTo("https://en.uesp.net/wiki/Special:Search?search=the%20%20dwemer"));
+
+        [Test]
+        public void GivenSingleKeywordQuery_WhenGettingSearchUrl_ThenNoKeywordRoutingIsApplied()
+        {
+            string result = searchService.GetSearchUrl("emag", "auto");
+
+            Assert.That(result, Does.Not.StartWith("https://emag.ro"));
+        }
+
+        [TestCase("wikipedia")]
+        [TestCase("youtube")]
+        [TestCase("facebook")]
+        [TestCase("github")]
+        public void GivenSingleKeywordQueryVariants_WhenGettingSearchUrl_ThenTextSearchIsUsed(string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.StartWith("https://search.brave.com/search?q=")
+                    .Or.StartWith("https://duckduckgo.com/?q="));
+
+        // ── Keyword precedence ────────────────────────────────────────────────
+
+        [Test]
+        public void GivenGithubAndEmagKeywords_WhenGettingSearchUrl_ThenEarlierBranchWins()
+            => Assert.That(
+                searchService.GetSearchUrl("github emag", "auto"),
+                Is.EqualTo("https://emag.ro/search/github"));
+
+        [Test]
+        public void GivenAliExpressAndEmagKeywords_WhenGettingSearchUrl_ThenAliExpressWins()
+            => Assert.That(
+                searchService.GetSearchUrl("aliexpress emag laptop", "auto"),
+                Is.EqualTo(
+                    "https://www.aliexpress.com/w/wholesale-emag-laptop.html"
+                    + "?spm=a2g0o.detail.search.0"));
+
+        // ── Substring keywords (altex) ────────────────────────────────────────
+
+        [TestCase("altex laptop", "https://altex.ro/cauta/?q=laptop")]
+        [TestCase("laptop altex", "https://altex.ro/cauta/?q=laptop")]
+        [TestCase("altexx laptop", "https://altex.ro/cauta/?q=x%20laptop")]
+        [TestCase("xaltex laptop", "https://altex.ro/cauta/?q=x%20laptop")]
+        [TestCase("ALTEX laptop", "https://altex.ro/cauta/?q=laptop")]
+        public void GivenAltexContainingQuery_WhenGettingSearchUrl_ThenReturnsAltexUrl(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        // ── Phrygian keyword routes not covered above ─────────────────────────
+
+        [TestCase("app store spotify")]
+        [TestCase("apple store spotify")]
+        [TestCase("nexus mods skyrim")]
+        public void GivenMultiWordKeywordVariants_WhenGettingSearchUrl_ThenTextSearchIsUsed(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("apple.com").And.Not.Contain("nexusmods.com"));
+
+        [Test]
+        public void GivenAppstoreKeywordContainingExtraWords_WhenGettingSearchUrl_ThenReturnsAppStoreUrl()
+            => Assert.That(
+                searchService.GetSearchUrl("appstore spotify", "auto"),
+                Is.EqualTo("https://apple.com/uk/search/spotify?src=globalnav"));
+
+        // ── URL escaping ──────────────────────────────────────────────────────
+
+        [TestCase("emag c# & .net", "https://emag.ro/search/c%23%20%26%20.net")]
+        [TestCase("emag a+b", "https://emag.ro/search/a%2Bb")]
+        [TestCase("emag 100%", "https://emag.ro/search/100%25")]
+        [TestCase("emag ../../etc", "https://emag.ro/search/..%2F..%2Fetc")]
+        [TestCase("emag a/b?c=d", "https://emag.ro/search/a%2Fb%3Fc%3Dd")]
+        [TestCase("emag a~b_c-d.e", "https://emag.ro/search/a~b_c-d.e")]
+        [TestCase("emag (%29", "https://emag.ro/search/%28%2529")]
+        [TestCase("emag p\u0103tur\u0103", "https://emag.ro/search/p%C4%83tur%C4%83")]
+        [TestCase("emag \U0001F600 cat", "https://emag.ro/search/%F0%9F%98%80%20cat")]
+        [TestCase("g2a a&b", "https://g2a.com/search?query=a%26b")]
+        [TestCase("olx caf\u00e9 au lait", "https://olx.ro/d/oferte/q-caf%C3%A9%20au%20lait")]
+        [TestCase("auchan a+b", "https://auchan.ro/a%2Bb")]
+        [TestCase("carturesti a b&c", "https://carturesti.ro/product/search/a%20b%26c")]
+        public void GivenQueryWithSpecialCharacters_WhenGettingSearchUrl_ThenCharactersAreEscaped(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [Test]
+        public void GivenQueryWithUnicodeText_WhenGettingSearchUrl_ThenCharactersAreEscaped()
+            => Assert.That(
+                searchService.GetSearchUrl("emag caf\u00e9", "auto"),
+                Is.EqualTo("https://emag.ro/search/caf%C3%A9"));
+
+        [TestCase("aliexpress red shoes sale",
+            "https://www.aliexpress.com/w/wholesale-red-shoes-sale.html?spm=a2g0o.detail.search.0")]
+        [TestCase("aliexpress a & b",
+            "https://www.aliexpress.com/w/wholesale-a-&-b.html?spm=a2g0o.detail.search.0")]
+        [TestCase("aliexpress caf\u00e9",
+            "https://www.aliexpress.com/w/wholesale-caf\u00e9.html?spm=a2g0o.detail.search.0")]
+        public void GivenAliExpressQuery_WhenGettingSearchUrl_ThenWhitespaceBecomesHyphensUnescaped(
+            string query, string expectedUrl)
+            => Assert.That(searchService.GetSearchUrl(query, "auto"), Is.EqualTo(expectedUrl));
+
+        [Test]
+        public void GivenAnimaxQueryWithAmpersand_WhenGettingSearchUrl_ThenAmpersandIsEscapedAndSpaceIsPlus()
+            => Assert.That(
+                searchService.GetSearchUrl("animax a b&c", "auto"),
+                Is.EqualTo("https://animax.ro/search?q=a+b%26c"));
+
+        // ── Long and repeated queries ─────────────────────────────────────────
+
+        [Test]
+        public void GivenLongQuery_WhenGettingSearchUrl_ThenFullQueryIsPreserved()
+        {
+            string longWord = new string('a', 500);
+            string query = $"emag {longWord}";
+
+            string result = searchService.GetSearchUrl(query, "auto");
+
+            Assert.That(result, Is.EqualTo($"https://emag.ro/search/{longWord}"));
+        }
+
+        [Test]
+        public void GivenRepeatedWordsQuery_WhenGettingSearchUrl_ThenAllWordsArePreserved()
+            => Assert.That(
+                searchService.GetSearchUrl("emag laptop laptop laptop", "auto"),
+                Is.EqualTo("https://emag.ro/search/laptop%20laptop%20laptop"));
+
+        // ── Domain blacklists: additional triggers ────────────────────────────
+
+        [TestCase("skyrim build", "fandom")]
+        [TestCase("tes lore", "fandom")]
+        [TestCase("runescape guide", "fandom")]
+        [TestCase("runescape guide", "neoseeker")]
+        [TestCase("runescape guide", "strategywiki")]
+        [TestCase("mc tutorial", "fandom")]
+        [TestCase("puzzle pirates guide", "fandom")]
+        [TestCase("ypp guide", "fandom")]
+        [TestCase("terraria boss", "arcenserv")]
+        [TestCase("terraria boss", "neoseeker")]
+        [TestCase("don't starve guide", "fextralife")]
+        [TestCase("dont starve guide", "fextralife")]
+        [TestCase("don't starve guide", "fandom")]
+        [TestCase("STELLARIS empire guide", "stellaris.fandom.com")]
+        [TestCase("grand theft mission", "grandtheftwiki.com")]
+        [TestCase("grand theft mission", "gta.fandom.com")]
+        [TestCase("grand theft mission", "sportskeeda.com")]
+        [TestCase("kcd2 guide", "kingdom-come-deliverance.fandom.com")]
+        [TestCase("kcd ii guide", "kingdom-come-deliverance.fandom.com")]
+        [TestCase("kingdom come deliverance guide", "kingdomcomedeliverance.wiki.fextralife.com")]
+        [TestCase("hoi iv guide", "heartsofiron.fandom.com")]
+        [TestCase("hoi 4 guide", "heartsofiron.fandom.com")]
+        [TestCase("heart of iron 4 guide", "heartsofiron.fandom.com")]
+        public void GivenBlacklistTriggerQuery_WhenGettingTextSearchUrl_ThenBlacklistIsIncluded(
+            string query, string expectedFragment)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Contain(expectedFragment));
+
+        [TestCase("gta5 mission")]
+        [TestCase("skyrimx build")]
+        [TestCase("hoi guide")]
+        [TestCase("kcd3 guide")]
+        [TestCase("kingdom come guide")]
+        [TestCase("hearts of iron guide")]
+        public void GivenNearMissBlacklistQuery_WhenGettingTextSearchUrl_ThenNoBlacklistIsIncluded(
+            string query)
+            => Assert.That(
+                searchService.GetSearchUrl(query, "auto"),
+                Does.Not.Contain("-site%3A").And.Not.Contain("-site:"));
+
+        [Test]
+        public void GivenCombinedBlacklistTriggers_WhenGettingTextSearchUrl_ThenAllBlacklistsAreCombined()
+            => Assert.That(
+                searchService.GetSearchUrl("skyrim terraria build", "auto"),
+                Does.Contain("arcenserv").And.Contain("fextralife").And.Contain("fandom")
+                    .And.Contain("neoseeker"));
+
+        [Test]
+        public void GivenFacebookKeywordWithBlacklistQuery_WhenGettingTextSearchUrl_ThenBlacklistIsAppendedAfterSiteFilter()
+        {
+            string result = searchService.GetSearchUrl("facebook skyrim", "auto");
+
+            Assert.That(result, Does.Contain("site%3Afacebook.com%20skyrim"));
+            Assert.That(result, Does.Contain("fextralife"));
+        }
+
+        [Test]
+        public void GivenKeywordRouteWithBlacklistQuery_WhenGettingSearchUrl_ThenBlacklistIsNotApplied()
+            => Assert.That(
+                searchService.GetSearchUrl("emag skyrim laptop", "auto"),
+                Is.EqualTo("https://emag.ro/search/skyrim%20laptop"));
+
+        [Test]
+        public void GivenExplicitImagesTypeWithBlacklistQuery_WhenGettingSearchUrl_ThenBlacklistIsNotApplied()
+            => Assert.That(
+                searchService.GetSearchUrl("skyrim build", "images"),
+                Is.EqualTo("https://duckduckgo.com/?iax=images&ia=images&q=skyrim%20build"));
+
+        // ── Logging ───────────────────────────────────────────────────────────
+
+        [Test]
+        public void GivenAQuery_WhenGettingSearchUrl_ThenStartedAndSuccessAreLogged()
+        {
+            RecordingLogger logger = new();
+            SearchService service = new(logger);
+
+            service.GetSearchUrl("emag laptop", "auto");
+
+            Assert.That(logger.Entries, Has.Count.EqualTo(2));
+            Assert.That(logger.Entries[0], Does.Contain("STARTED"));
+            Assert.That(logger.Entries[0], Does.Contain("emag laptop"));
+            Assert.That(logger.Entries[1], Does.Contain("SUCCESS"));
+        }
+
+        [Test]
+        public void GivenAnEmptyQuery_WhenGettingSearchUrl_ThenStartedAndSuccessAreLoggedWithoutUrl()
+        {
+            RecordingLogger logger = new();
+            SearchService service = new(logger);
+
+            string result = service.GetSearchUrl(string.Empty, "auto");
+
+            Assert.That(result, Is.Empty);
+            Assert.That(logger.Entries, Has.Count.EqualTo(2));
+            Assert.That(logger.Entries[0], Does.Contain("STARTED"));
+            Assert.That(logger.Entries[1], Does.Contain("SUCCESS"));
+            Assert.That(logger.Entries[1], Does.Not.Contain("Url"));
+        }
+
+        [Test]
+        public void GivenAQuery_WhenGettingSearchUrl_ThenLogCarriesTheRawQueryAndSearchType()
+        {
+            RecordingLogger logger = new();
+            SearchService service = new(logger);
+
+            service.GetSearchUrl("  emag  laptop  ", "auto");
+
+            Assert.That(logger.Entries[0], Does.Contain("emag  laptop"));
+            Assert.That(logger.Entries[0], Does.Contain("SearchType"));
+            Assert.That(logger.Entries[0], Does.Contain("auto"));
+        }
+
+        [Test]
+        public void GivenAQuery_WhenGettingSearchUrl_ThenSuccessLogCarriesTheUrl()
+        {
+            RecordingLogger logger = new();
+            SearchService service = new(logger);
+
+            string url = service.GetSearchUrl("emag laptop", "auto");
+
+            Assert.That(logger.Entries[1], Does.Contain(url));
+        }
+
+        [Test]
+        public void GivenANullQuery_WhenGettingSearchUrl_ThenFailureIsLoggedAndExceptionRethrown()
+        {
+            RecordingLogger logger = new();
+            SearchService service = new(logger);
+
+            Assert.That(
+                () => service.GetSearchUrl(null!, "auto"),
+                Throws.InstanceOf<NullReferenceException>());
+            Assert.That(logger.Entries, Has.Count.EqualTo(2));
+            Assert.That(logger.Entries[1], Does.Contain("FAILURE"));
+        }
+
+        [Test]
+        public void GivenAThrowingLogger_WhenGettingSearchUrl_ThenExceptionPropagates()
+        {
+            SearchService service = new(new ThrowingLogger());
+
+            Assert.That(
+                () => service.GetSearchUrl("cats", "auto"),
+                Throws.InstanceOf<InvalidOperationException>());
+        }
     }
 }
