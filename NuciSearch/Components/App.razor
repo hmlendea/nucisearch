@@ -20,8 +20,25 @@
 
 <body>
     <Routes />
-    <ReconnectModal />
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <div id="silent-reconnect" hidden aria-hidden="true"></div>
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script>
+        const reconnectHost = document.getElementById("silent-reconnect");
+
+        reconnectHost.addEventListener("components-reconnect-state-changed", event => {
+            if (event.detail.state === "rejected" || event.detail.state === "failed") {
+                location.reload();
+            }
+        });
+
+        Blazor.start({
+            circuit: {
+                reconnectionOptions: {
+                    dialogId: reconnectHost.id
+                }
+            }
+        });
+    </script>
 </body>
 
 </html>

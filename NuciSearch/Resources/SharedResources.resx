@@ -50,17 +50,5 @@
   <data name="Error_DevelopmentModeDescription" xml:space="preserve"><value>Swapping to the Development environment will display more detailed information about the error that occurred.</value></data>
   <data name="Error_DevelopmentModeWarning" xml:space="preserve"><value>The Development environment shouldn't be enabled for deployed applications. It can result in displaying sensitive information from exceptions to end users. For local debugging, enable the Development environment by setting the ASPNETCORE_ENVIRONMENT environment variable to Development and restarting the app.</value></data>
 
-  <data name="ReconnectModal_Rejoining" xml:space="preserve"><value>Rejoining the server...</value></data>
-  <data name="ReconnectModal_RejoinFailedPrefix" xml:space="preserve"><value>Rejoin failed... trying again in</value></data>
-  <data name="ReconnectModal_RejoinFailedSuffix" xml:space="preserve"><value>seconds.</value></data>
-  <data name="ReconnectModal_RejoinFailed" xml:space="preserve"><value>Failed to rejoin. Please retry or reload the page.</value></data>
-  <data name="ReconnectModal_Retry" xml:space="preserve"><value>Retry</value></data>
-  <data name="ReconnectModal_Paused" xml:space="preserve"><value>The session has been paused by the server.</value></data>
-  <data name="ReconnectModal_ResumeFailed" xml:space="preserve"><value>Failed to resume the session. Please retry or reload the page.</value></data>
-  <data name="ReconnectModal_Resume" xml:space="preserve"><value>Resume</value></data>
-
-  <data name="MainLayout_UnhandledError" xml:space="preserve"><value>An unhandled error has occurred.</value></data>
-  <data name="MainLayout_Reload" xml:space="preserve"><value>Reload</value></data>
-
   <data name="OpenSearch_Description" xml:space="preserve"><value>Search the web with NuciSearch</value></data>
 </root>
