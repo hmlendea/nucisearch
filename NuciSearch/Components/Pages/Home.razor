@@ -8,64 +8,79 @@
 <PageTitle>NuciSearch</PageTitle>
 
 <main>
-    <img src="assets/logo.png" alt="NuciSearch logo" class="logo" />
-    <p class="title">NuciSearch</p>
-
-    <form @onsubmit="HandleSearch" @onsubmit:preventDefault>
-        <div class="tabs">
-            <label>
-                <input type="radio" name="search-type" value="auto"
-                    checked="@searchType.Equals("auto")"
-                    @onchange="@(() => searchType = "auto")" />
-                @L["Home_Tab_Auto"]
-            </label>
-
-            <label>
-                <input type="radio" name="search-type" value="text"
-                    checked="@searchType.Equals("text")"
-                    @onchange="@(() => searchType = "text")" />
-                @L["Home_Tab_Text"]
-            </label>
-
-            <label>
-                <input type="radio" name="search-type" value="images"
-                    checked="@searchType.Equals("images")"
-                    @onchange="@(() => searchType = "images")" />
-                @L["Home_Tab_Images"]
-            </label>
-
-            <label>
-                <input type="radio" name="search-type" value="torrents"
-                    checked="@searchType.Equals("torrents")"
-                    @onchange="@(() => searchType = "torrents")" />
-                @L["Home_Tab_Torrents"]
-            </label>
-
-            <label>
-                <input type="radio" name="search-type" value="videos"
-                    checked="@searchType.Equals("videos")"
-                    @onchange="@(() => searchType = "videos")" />
-                @L["Home_Tab_Videos"]
-            </label>
-
-            <label>
-                <input type="radio" name="search-type" value="maps"
-                    checked="@searchType.Equals("maps")"
-                    @onchange="@(() => searchType = "maps")" />
-                @L["Home_Tab_Locations"]
-            </label>
+    <div class="search-card">
+        <div class="brand">
+            <img src="assets/logo.png" alt="NuciSearch logo" class="logo" />
+            <h1>NuciSearch</h1>
         </div>
 
-        <input
-            @bind="searchQuery"
-            class="search-box"
-            type="text"
-            placeholder="@L["Home_SearchPlaceholder"]"
-            autocomplete="off"
-            autofocus />
+        <form @onsubmit="HandleSearch" @onsubmit:preventDefault>
+            <div class="tabs" role="radiogroup" aria-label="@L["Home_Tab_Label"]">
+                <label class="tab">
+                    <input type="radio" name="search-type" value="auto"
+                        checked="@searchType.Equals("auto")"
+                        @onchange="@(() => searchType = "auto")" />
+                    <span>@L["Home_Tab_Auto"]</span>
+                </label>
 
-        <button class="search-button" type="submit">@L["Home_SearchButton"]</button>
-    </form>
+                <label class="tab">
+                    <input type="radio" name="search-type" value="text"
+                        checked="@searchType.Equals("text")"
+                        @onchange="@(() => searchType = "text")" />
+                    <span>@L["Home_Tab_Text"]</span>
+                </label>
+
+                <label class="tab">
+                    <input type="radio" name="search-type" value="images"
+                        checked="@searchType.Equals("images")"
+                        @onchange="@(() => searchType = "images")" />
+                    <span>@L["Home_Tab_Images"]</span>
+                </label>
+
+                <label class="tab">
+                    <input type="radio" name="search-type" value="torrents"
+                        checked="@searchType.Equals("torrents")"
+                        @onchange="@(() => searchType = "torrents")" />
+                    <span>@L["Home_Tab_Torrents"]</span>
+                </label>
+
+                <label class="tab">
+                    <input type="radio" name="search-type" value="videos"
+                        checked="@searchType.Equals("videos")"
+                        @onchange="@(() => searchType = "videos")" />
+                    <span>@L["Home_Tab_Videos"]</span>
+                </label>
+
+                <label class="tab">
+                    <input type="radio" name="search-type" value="maps"
+                        checked="@searchType.Equals("maps")"
+                        @onchange="@(() => searchType = "maps")" />
+                    <span>@L["Home_Tab_Locations"]</span>
+                </label>
+            </div>
+
+            <div class="search-input-wrapper">
+                <input
+                    @bind="searchQuery"
+                    class="search-box"
+                    type="search"
+                    placeholder="@L["Home_SearchPlaceholder"]"
+                    autocomplete="off"
+                    autofocus
+                    aria-label="@L["Home_SearchPlaceholder"]" />
+
+                <button class="search-button" type="submit" aria-label="@L["Home_SearchButton"]">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                    </svg>
+                    <span>@L["Home_SearchButton"]</span>
+                </button>
+            </div>
+        </form>
+
+        <p class="hint">@L["Home_Hint"]</p>
+    </div>
 </main>
 
 @code {

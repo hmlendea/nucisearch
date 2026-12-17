@@ -2,21 +2,33 @@
 @using System.Diagnostics
 @inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Error</PageTitle>
+<PageTitle>Error - NuciSearch</PageTitle>
 
-<h1 class="text-danger">@L["Error_Title"]</h1>
-<h2 class="text-danger">@L["Error_Message"]</h2>
+<main>
+    <div class="search-card error-card">
+        <div class="brand">
+            <img src="assets/logo.png" alt="NuciSearch logo" class="logo" />
+            <h1>@L["Error_Title"]</h1>
+        </div>
 
-@if (ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@RequestId</code>
-    </p>
-}
+        <p class="error-message">@L["Error_Message"]</p>
 
-<h3>@L["Error_DevelopmentMode"]</h3>
-<p>@L["Error_DevelopmentModeDescription"]</p>
-<p>@L["Error_DevelopmentModeWarning"]</p>
+        @if (ShowRequestId)
+        {
+            <p class="request-id">
+                <strong>@L["Error_RequestId"]:</strong> <code>@RequestId</code>
+            </p>
+        }
+
+        <div class="error-details">
+            <h3>@L["Error_DevelopmentMode"]</h3>
+            <p>@L["Error_DevelopmentModeDescription"]</p>
+            <p class="warning">@L["Error_DevelopmentModeWarning"]</p>
+        </div>
+
+        <a href="/" class="search-button">@L["Error_ReturnHome"]</a>
+    </div>
+</main>
 
 @code{
     [CascadingParameter]

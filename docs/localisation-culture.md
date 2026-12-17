@@ -234,20 +234,14 @@ private static string GetWikiPediaUrl(string query)
 | `Home_Tab_Locations` | Locations | Locații |
 | `Home_SearchPlaceholder` | Search for something... | Caută ceva... |
 | `Home_SearchButton` | Search | Caută |
+| `Home_Tab_Label` | Search type | Tip de căutare |
+| `Home_Hint` | Press Enter to search | Apasă Enter pentru a căuta |
+| `Error_RequestId` | Request ID | ID cerere |
+| `Error_ReturnHome` | Return Home | Înapoi la Acasă |
 | `NotFound_Title` | Not Found | Negăsit |
 | `NotFound_Message` | Sorry, the content you are looking for does not exist. | Îmi pare rău, conținutul pe care îl cauți nu există. |
 | `Error_Title` | Error. | Eroare. |
 | `Error_Message` | An error occurred while processing your request. | A apărut o eroare în timpul procesării cererii tale. |
-| `ReconnectModal_Rejoining` | Rejoining the server... | Reconectare la server... |
-| `ReconnectModal_RejoinFailedPrefix` | Rejoin failed... trying again in | Reconectare eșuată... încerc din nou în |
-| `ReconnectModal_RejoinFailedSuffix` | seconds. | secunde. |
-| `ReconnectModal_RejoinFailed` | Failed to rejoin. Please retry or reload the page. | Reconectarea a eșuat. Te rog reîncearcă sau reîncarcă pagina. |
-| `ReconnectModal_Retry` | Retry | Reîncearcă |
-| `ReconnectModal_Paused` | The session has been paused by the server. | Sesiunea a fost pusă pe pauză de server. |
-| `ReconnectModal_ResumeFailed` | Failed to resume the session. Please retry or reload the page. | Reluarea sesiunii a eșuat. Te rog reîncearcă sau reîncarcă pagina. |
-| `ReconnectModal_Resume` | Resume | Reluare |
-| `MainLayout_UnhandledError` | An unhandled error has occurred. | A apărut o eroare neașteptată. |
-| `MainLayout_Reload` | Reload | Reîncarcă |
 | `OpenSearch_Description` | Search the web with NuciSearch | Caută pe web cu NuciSearch |
 
 ### Usage in Components

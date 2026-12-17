@@ -267,7 +267,7 @@ Total tests: 192
 | `RealGeolocationServiceTests` | Real `GeolocationService`: private/loopback/unparseable IPs, public IPv4/IPv6, response mapping, caching, HTTP 500 and malformed JSON fallbacks |
 | `ServiceCompositionTests` | DI container lifetimes, Microsoft logging/memory-cache/http-client registrations, `HttpPipelineTests`: static assets, no-redirect behaviour, `/Error` |
 
-Note: `Home.razor` renders with `prerender: false`, so the initial `/` response contains only the application shell (head, Blazor bootstrap, reconnect modal); component markup renders over the Blazor circuit. `/opensearch.xml` is served from `wwwroot` as `text/xml` when the static-assets middleware runs before the minimal API endpoint.
+Note: `Home.razor` renders with `prerender: false`, so the initial `/` response contains only the application shell (head, Blazor bootstrap, silent reconnection host); component markup renders over the Blazor circuit. `/opensearch.xml` is served from `wwwroot` as `text/xml` when the static-assets middleware runs before the minimal API endpoint.
 
 ### Not Covered (by design)
 

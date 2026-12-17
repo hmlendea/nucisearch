@@ -42,7 +42,7 @@ namespace NuciSearch.IntegrationTests
 
             body.Should().Contain("<!DOCTYPE html>")
                 .And.Contain("<html lang=")
-                .And.Contain("blazor-error-ui");
+                .And.Contain("blazor.web");
         }
 
         [Test]
@@ -61,8 +61,10 @@ namespace NuciSearch.IntegrationTests
             string body = await client.GetStringAsync("/");
 
             body.Should().Contain("blazor.web");
-            body.Should().Contain("components-reconnect-modal");
+            body.Should().Contain("autostart=\"false\"");
+            body.Should().Contain("silent-reconnect");
             body.Should().Contain("blazor-focus-on-navigate");
+            body.Should().NotContain("components-reconnect-modal");
         }
 
         [Test]
@@ -71,7 +73,7 @@ namespace NuciSearch.IntegrationTests
             string body = await client.GetStringAsync("/?q=cats");
 
             body.Should().Contain("<html lang=")
-                .And.Contain("blazor-error-ui");
+                .And.Contain("blazor.web");
         }
 
         [TestCase("cats")]
