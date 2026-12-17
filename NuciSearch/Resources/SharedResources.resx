@@ -36,6 +36,10 @@
   <data name="Home_Tab_Locations" xml:space="preserve"><value>Locations</value></data>
   <data name="Home_SearchPlaceholder" xml:space="preserve"><value>Search for something...</value></data>
   <data name="Home_SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Home_Tab_Label" xml:space="preserve"><value>Search type</value></data>
+  <data name="Home_Hint" xml:space="preserve"><value>Press Enter to search</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>Request ID</value></data>
+  <data name="Error_ReturnHome" xml:space="preserve"><value>Return Home</value></data>
 
   <data name="NotFound_Title" xml:space="preserve"><value>Not Found</value></data>
   <data name="NotFound_Message" xml:space="preserve"><value>Sorry, the content you are looking for does not exist.</value></data>

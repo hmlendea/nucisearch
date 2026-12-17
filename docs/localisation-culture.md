@@ -234,6 +234,10 @@ private static string GetWikiPediaUrl(string query)
 | `Home_Tab_Locations` | Locations | Locații |
 | `Home_SearchPlaceholder` | Search for something... | Caută ceva... |
 | `Home_SearchButton` | Search | Caută |
+| `Home_Tab_Label` | Search type | Tip de căutare |
+| `Home_Hint` | Press Enter to search | Apasă Enter pentru a căuta |
+| `Error_RequestId` | Request ID | ID cerere |
+| `Error_ReturnHome` | Return Home | Înapoi la Acasă |
 | `NotFound_Title` | Not Found | Negăsit |
 | `NotFound_Message` | Sorry, the content you are looking for does not exist. | Îmi pare rău, conținutul pe care îl cauți nu există. |
 | `Error_Title` | Error. | Eroare. |
