@@ -345,10 +345,7 @@ The seed `123456789` ensures deterministic obfuscation for reproducible tests.
 
 ### GitHub Actions (dotnet.yml)
 
-```yaml
-- name: Test
-  run: dotnet test --no-build --verbosity normal
-```
+The `.github/workflows/dotnet.yml` workflow runs on pushes and pull requests targeting `master`. It tests both Linux (`ubuntu-latest`) and Windows (`windows-latest`) with .NET 10, restoring dependencies, building the solution, and running the tests.
 
 ### Test Results
 
