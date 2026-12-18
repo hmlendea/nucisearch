@@ -60,7 +60,7 @@ dotnet restore
 3. Make your changes.
 4. Run tests: `dotnet test NuciSearch.slnx`
 5. Run linters: `dotnet format --verify-no-changes`
-6. Commit with clear and descriptive messages.
+6. Commit with clear and descriptive messages; use the `deps` prefix for dependency updates.
 7. Push to your fork.
 8. Open a Pull Request.
 
