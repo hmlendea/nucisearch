@@ -8,14 +8,23 @@ on:
 
 jobs:
   build:
-    name: Build
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux
+          - os: windows-latest
+            name: Windows
 
     steps:
     - uses: actions/checkout@v7
 
     - name: Determine the .NET version
       id: dotnet
+      shell: bash
       run: |
         TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' NuciSearch/NuciSearch.csproj | head -n 1)"
 
