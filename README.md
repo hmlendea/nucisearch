@@ -24,6 +24,7 @@ NuciSearch is a lightweight self-hosted search wrapper that routes a query to an
   - [Test](#test)
   - [Release](#release)
   - [Dependencies](#dependencies)
+- [GitHub Actions](#github-actions)
 - [Project Structure](#project-structure)
 - [Architecture](#architecture)
 - [Security](#security)
@@ -135,6 +136,15 @@ Publishing a GitHub release runs the GitHub Actions workflow (`.github/workflows
 | `NuciLog` | Structured application logging |
 | `NuciLog.Core` | Core logging abstractions |
 | `NuciText.Obfuscation` | Query deobfuscation |
+
+## ⚙️ GitHub Actions
+
+| Workflow | Purpose | What it does |
+|----------|---------|--------------|
+| [Dependabot](https://github.com/hmlendea/nucisearch/blob/master/.github/dependabot.yml) | NuGet dependency updates | Opens weekly pull requests for dependency updates and groups test dependencies. |
+| [.NET](https://github.com/hmlendea/nucisearch/blob/master/.github/workflows/dotnet.yml) | Build and test | Restores dependencies, builds the solution, and runs tests on Linux and Windows. |
+| [GitHub Release](https://github.com/hmlendea/nucisearch/blob/master/.github/workflows/github-release.yml) | Release publishing | Builds and attaches release artefacts to published GitHub releases. |
+| [Security](https://github.com/hmlendea/nucisearch/blob/master/.github/workflows/security.yml) | Security scanning | Checks vulnerable NuGet packages and analyses C# code with CodeQL. |
 
 ## 🗂️ Project Structure
 

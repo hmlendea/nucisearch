@@ -8,6 +8,8 @@ This document describes the security policy for NuciSearch, including supported 
 - [Reporting a Vulnerability](#-reporting-a-vulnerability)
 - [Scope](#-scope)
 - [Disclosure Policy](#-disclosure-policy)
+- [Dependency Updates](#-dependency-updates)
+- [Security Scan Workflow](#-security-scan-workflow)
 
 ## 🛡️ Supported Versions
 
@@ -52,7 +54,11 @@ This project follows coordinated disclosure:
 3. Public disclosure is published after a fix, mitigation, or agreed risk decision is available.
 4. Credit is attributed in accordance with reporter preference and project policy.
 
-## 🔍 Security Scan Workflow
+## � Dependency Updates
+
+[Dependabot](https://github.com/hmlendea/nucisearch/blob/master/.github/dependabot.yml) opens weekly pull requests to keep NuGet package references current. Each pull request is validated by the [`.NET`](https://github.com/hmlendea/nucisearch/actions/workflows/dotnet.yml) workflow before merge.
+
+## �🔍 Security Scan Workflow
 
 The repository includes an automated security scan workflow (`.github/workflows/security.yml`) that runs on:
 

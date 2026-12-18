@@ -347,6 +347,8 @@ The seed `123456789` ensures deterministic obfuscation for reproducible tests.
 
 The `.github/workflows/dotnet.yml` workflow runs on pushes and pull requests targeting `master`. It tests both Linux (`ubuntu-latest`) and Windows (`windows-latest`) with .NET 10, restoring dependencies, building the solution, and running the tests.
 
+Dependabot is configured in `.github/dependabot.yml` to open weekly NuGet update pull requests. Test dependencies are grouped; the `.NET` workflow validates each pull request.
+
 ### Test Results
 
 - Tests run on every push and PR
