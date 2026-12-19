@@ -4,6 +4,35 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const media = window.matchMedia("(prefers-color-scheme: dark)");
+            let preference = null;
+            try { preference = localStorage.getItem("nucisearch-theme"); } catch {}
+            if (preference === "light" || preference === "dark") root.dataset.theme = preference;
+
+            const syncLabel = () => {
+                const dark = root.dataset.theme
+                    ? root.dataset.theme === "dark"
+                    : media.matches;
+                document.querySelector(".theme-toggle")?.setAttribute(
+                    "aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+            };
+            window.toggleTheme = () => {
+                const dark = root.dataset.theme ? root.dataset.theme === "dark" : media.matches;
+                root.dataset.theme = dark ? "light" : "dark";
+                try { localStorage.setItem("nucisearch-theme", root.dataset.theme); } catch {}
+                syncLabel();
+            };
+            media.addEventListener("change", () => { if (!root.dataset.theme) syncLabel(); });
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", syncLabel);
+            } else {
+                syncLabel();
+            }
+        })();
+    </script>
     <base href="/" />
     <ResourcePreloader />
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/16x.png" />
