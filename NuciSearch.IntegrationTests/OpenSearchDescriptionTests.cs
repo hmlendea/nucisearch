@@ -33,7 +33,7 @@ namespace NuciSearch.IntegrationTests
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType?.MediaType
-                .Should().Be("text/xml");
+                .Should().Be("application/opensearchdescription+xml");
         }
 
         [Test]
@@ -52,7 +52,10 @@ namespace NuciSearch.IntegrationTests
 
             body.Should().Contain("type=\"text/html\"")
                 .And.Contain("method=\"get\"")
-                .And.Contain("template=\"https://search.nuilandia.ro?q={searchTerms}\"");
+                .And.Contain("template=\"https://search.nuilandia.ro/?q={searchTerms}\"")
+                .And.Contain("type=\"application/opensearchdescription+xml\"")
+                .And.Contain("rel=\"self\"")
+                .And.Contain("template=\"https://search.nuilandia.ro/opensearch.xml\"");
             body.Should().Contain("<InputEncoding>UTF-8</InputEncoding>");
         }
 
@@ -105,14 +108,14 @@ namespace NuciSearch.IntegrationTests
         }
 
         [Test]
-        public async Task GivenRomanianCountryCode_WhenGettingOpenSearch_ThenDefaultCultureIsServed()
+        public async Task GivenRomanianCountryCode_WhenGettingOpenSearch_ThenRomanianDescriptionIsServed()
         {
             using NuciSearchTestFactory factory = new("RO");
             HttpClient client = factory.CreateClient("203.0.113.7");
 
             string body = await client.GetStringAsync("/opensearch.xml");
 
-            body.Should().Contain("Search the web with NuciSearch");
+            body.Should().Contain("Caută pe web cu NuciSearch");
         }
 
         [TestCase("US")]

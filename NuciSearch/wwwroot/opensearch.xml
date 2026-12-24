@@ -7,6 +7,11 @@
     <Url
         type="text/html"
         method="get"
-        template="https://search.nuilandia.ro?q={searchTerms}"
+        template="https://search.nuilandia.ro/?q={searchTerms}"
+    />
+    <Url
+        type="application/opensearchdescription+xml"
+        rel="self"
+        template="https://search.nuilandia.ro/opensearch.xml"
     />
 </OpenSearchDescription>
