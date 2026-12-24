@@ -52,7 +52,10 @@ namespace NuciSearch.IntegrationTests
 
             body.Should().Contain("type=\"text/html\"")
                 .And.Contain("method=\"get\"")
-                .And.Contain("template=\"https://search.nuilandia.ro?q={searchTerms}\"");
+                .And.Contain("template=\"https://search.nuilandia.ro/?q={searchTerms}\"")
+                .And.Contain("type=\"application/opensearchdescription+xml\"")
+                .And.Contain("rel=\"self\"")
+                .And.Contain("template=\"https://search.nuilandia.ro/opensearch.xml\"");
             body.Should().Contain("<InputEncoding>UTF-8</InputEncoding>");
         }
 
