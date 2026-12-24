@@ -61,7 +61,7 @@ namespace NuciSearch
                     xml,
                     "application/opensearchdescription+xml",
                     Encoding.UTF8);
-            });
+            }).WithOrder(int.MinValue);
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()

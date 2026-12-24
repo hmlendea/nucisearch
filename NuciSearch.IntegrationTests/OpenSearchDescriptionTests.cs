@@ -33,7 +33,7 @@ namespace NuciSearch.IntegrationTests
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType?.MediaType
-                .Should().Be("text/xml");
+                .Should().Be("application/opensearchdescription+xml");
         }
 
         [Test]
