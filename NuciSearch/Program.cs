@@ -52,9 +52,9 @@ namespace NuciSearch
                         <ShortName>NuciSearch</ShortName>
                         <Description>{{L["OpenSearch_Description"]}}</Description>
                         <InputEncoding>UTF-8</InputEncoding>
-                        <Image width="64" height="64" type="image/png">https://search.nuilandia.ro/assets/logo.png</Image>
-                        <Url type="text/html" method="get" template="https://search.nuilandia.ro/?q={searchTerms}" />
-                        <Url type="application/opensearchdescription+xml" rel="self" template="https://search.nuilandia.ro/opensearch.xml" />
+                        <Image width="64" height="64" type="image/png">https://search.nucilandia.ro/assets/logo.png</Image>
+                        <Url type="text/html" method="get" template="https://search.nucilandia.ro/?q={searchTerms}" />
+                        <Url type="application/opensearchdescription+xml" rel="self" template="https://search.nucilandia.ro/opensearch.xml" />
                     </OpenSearchDescription>
                     """;
                 return Results.Content(

@@ -151,7 +151,7 @@ The OpenSearch XML is generated dynamically via `MapGet("/opensearch.xml")` rath
 ### Rationale
 
 - **Localisation** — The `<Description>` element uses `IStringLocalizer<SharedResources>` to provide the description in the user's culture.
-- **Single source of truth** — The URL template (`https://search.nuilandia.ro?q={searchTerms}`) is defined in one place.
+- **Single source of truth** — The URL template (`https://search.nucilandia.ro?q={searchTerms}`) is defined in one place.
 - **Static file also exists** — `wwwroot/opensearch.xml` is a static fallback for environments where the dynamic endpoint is not available.
 
 ## 8. Configuration Binding

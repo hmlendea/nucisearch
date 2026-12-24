@@ -403,7 +403,7 @@ To add a new search type (e.g., `"news"`):
 
 3. **Update OpenSearch XML** (`wwwroot/opensearch.xml`):
    ```xml
-   <Url type="text/html" method="GET" template="https://search.nuilandia.ro/?q={searchTerms}&type=news"/>
+   <Url type="text/html" method="GET" template="https://search.nucilandia.ro/?q={searchTerms}&type=news"/>
    ```
 
 4. **Add UI option** in `Home.razor` dropdown.
