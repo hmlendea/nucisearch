@@ -185,25 +185,25 @@ namespace NuciSearch.IntegrationTests
         [TestCase("10.1.2.3")]
         [TestCase("172.20.0.5")]
         [TestCase("")]
-        public async Task GivenAPrivateIp_WhenLocalisingOpenSearch_ThenDefaultDescriptionIsServed(
+        public async Task GivenAPrivateIp_WhenLocalisingOpenSearch_ThenRomanianDescriptionIsServed(
             string ipAddress)
         {
             HttpClient client = factory.CreateClient(ipAddress);
 
             string body = await client.GetStringAsync("/opensearch.xml");
 
-            body.Should().Contain("Search the web with NuciSearch");
+            body.Should().Contain("Caută pe web cu NuciSearch");
         }
 
         [Test]
-        public async Task GivenAProfiledPublicIp_WhenLocalisingOpenSearch_ThenDefaultDescriptionIsServed()
+        public async Task GivenAProfiledPublicIp_WhenLocalisingOpenSearch_ThenRomanianDescriptionIsServed()
         {
             factory.Handler.RespondWith(StubHttp.Json("{\"country_code\":\"RO\"}"));
             HttpClient client = factory.CreateClient("203.0.113.205");
 
             string body = await client.GetStringAsync("/opensearch.xml");
 
-            body.Should().Contain("Search the web with NuciSearch");
+            body.Should().Contain("Caută pe web cu NuciSearch");
         }
 
         [Test]

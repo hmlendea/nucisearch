@@ -108,14 +108,14 @@ namespace NuciSearch.IntegrationTests
         }
 
         [Test]
-        public async Task GivenRomanianCountryCode_WhenGettingOpenSearch_ThenDefaultCultureIsServed()
+        public async Task GivenRomanianCountryCode_WhenGettingOpenSearch_ThenRomanianDescriptionIsServed()
         {
             using NuciSearchTestFactory factory = new("RO");
             HttpClient client = factory.CreateClient("203.0.113.7");
 
             string body = await client.GetStringAsync("/opensearch.xml");
 
-            body.Should().Contain("Search the web with NuciSearch");
+            body.Should().Contain("Caută pe web cu NuciSearch");
         }
 
         [TestCase("US")]
