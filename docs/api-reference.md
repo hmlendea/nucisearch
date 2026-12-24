@@ -190,8 +190,8 @@ GET /opensearch.xml
   <Description>Search wrapper for multiple engines</Description>
   <InputEncoding>UTF-8</InputEncoding>
   <Image height="16" width="16" type="image/x-icon">/assets/favicon/favicon.ico</Image>
-  <Url type="text/html" method="GET" template="https://search.nuilandia.ro/?q={searchTerms}&type=auto"/>
-  <Url type="application/opensearchdescription+xml" rel="self" template="https://search.nuilandia.ro/opensearch.xml"/>
+  <Url type="text/html" method="GET" template="https://search.nucilandia.ro/?q={searchTerms}&type=auto"/>
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://search.nucilandia.ro/opensearch.xml"/>
 </OpenSearchDescription>
 ```
 
@@ -214,7 +214,7 @@ GET /
 
 **Example:**
 ```
-https://search.nuilandia.ro/?q=cats&type=images
+https://search.nucilandia.ro/?q=cats&type=images
 ```
 
 ### 3.3 Blazor Circuit (WebSocket)
@@ -434,7 +434,7 @@ app.UseExceptionHandler("/Error");
 ### 9.1 Browser Search Engine
 
 Add via OpenSearch:
-1. Visit `https://search.nuilandia.ro/`
+1. Visit `https://search.nucilandia.ro/`
 2. Browser detects OpenSearch
 3. Add as search engine
 
@@ -442,7 +442,7 @@ Add via OpenSearch:
 
 ```bash
 # Get search URL for query
-curl "https://search.nuilandia.ro/?q=cats&type=auto" -L -s -o /dev/null -w "%{url_effective}\n"
+curl "https://search.nucilandia.ro/?q=cats&type=auto" -L -s -o /dev/null -w "%{url_effective}\n"
 ```
 
 ### 9.3 Custom Client (C#)
@@ -456,7 +456,7 @@ public class NuciSearchClient
     private readonly HttpClient _http;
     private readonly string _baseUrl;
 
-    public NuciSearchClient(HttpClient http, string baseUrl = "https://search.nuilandia.ro")
+    public NuciSearchClient(HttpClient http, string baseUrl = "https://search.nucilandia.ro")
     {
         _http = http;
         _baseUrl = baseUrl;

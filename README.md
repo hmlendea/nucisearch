@@ -48,13 +48,13 @@ Run the web application, open it in your browser, choose a search mode, and subm
 The application can also consume `q` from the query string and redirect automatically:
 
 ```text
-https://search.nuilandia.ro/?q=minecraft%20wiki%20creeper
+https://search.nucilandia.ro/?q=minecraft%20wiki%20creeper
 ```
 
 OpenSearch descriptor:
 
 ```text
-https://search.nuilandia.ro/opensearch.xml
+https://search.nucilandia.ro/opensearch.xml
 ```
 
 ## 🖥️ System Requirements

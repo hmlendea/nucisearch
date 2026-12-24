@@ -52,10 +52,10 @@ namespace NuciSearch.IntegrationTests
 
             body.Should().Contain("type=\"text/html\"")
                 .And.Contain("method=\"get\"")
-                .And.Contain("template=\"https://search.nuilandia.ro/?q={searchTerms}\"")
+                .And.Contain("template=\"https://search.nucilandia.ro/?q={searchTerms}\"")
                 .And.Contain("type=\"application/opensearchdescription+xml\"")
                 .And.Contain("rel=\"self\"")
-                .And.Contain("template=\"https://search.nuilandia.ro/opensearch.xml\"");
+                .And.Contain("template=\"https://search.nucilandia.ro/opensearch.xml\"");
             body.Should().Contain("<InputEncoding>UTF-8</InputEncoding>");
         }
 
@@ -67,7 +67,7 @@ namespace NuciSearch.IntegrationTests
             body.Should().Contain("<Description>Search the web with NuciSearch</Description>");
             body.Should().Contain(
                 "<Image width=\"64\" height=\"64\" type=\"image/png\">"
-                + "https://search.nuilandia.ro/assets/logo.png</Image>");
+                + "https://search.nucilandia.ro/assets/logo.png</Image>");
         }
 
         [Test]

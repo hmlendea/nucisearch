@@ -191,7 +191,7 @@ sudo journalctl -u nucisearch -f
 ```nginx
 server {
     listen 80;
-    server_name search.nuilandia.ro;
+    server_name search.nucilandia.ro;
 
     # Redirect HTTP to HTTPS
     return 301 https://$server_name$request_uri;
@@ -199,10 +199,10 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name search.nuilandia.ro;
+    server_name search.nucilandia.ro;
 
-    ssl_certificate /etc/letsencrypt/live/search.nuilandia.ro/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/search.nuilandia.ro/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/search.nucilandia.ro/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/search.nucilandia.ro/privkey.pem;
 
     # Security headers
     add_header X-Frame-Options "SAMEORIGIN";
@@ -257,7 +257,7 @@ sudo systemctl reload nginx
 ## 7. HTTPS with Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d search.nuilandia.ro
+sudo certbot --nginx -d search.nucilandia.ro
 ```
 
 Certbot will automatically update the nginx configuration with SSL settings.
@@ -410,7 +410,7 @@ sudo systemctl start nucisearch
 
 # 7. Verify
 sudo systemctl status nucisearch
-curl -f https://search.nuilandia.ro/
+curl -f https://search.nucilandia.ro/
 ```
 
 ### Rollback
@@ -486,7 +486,7 @@ curl "https://ipwho.is/8.8.8.8?fields=country_code"
 curl -v http://localhost:5000/
 
 # Test OpenSearch
-curl https://search.nuilandia.ro/opensearch.xml
+curl https://search.nucilandia.ro/opensearch.xml
 ```
 
 ## 14. Release Process
